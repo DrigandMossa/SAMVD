@@ -9,12 +9,46 @@ Built on the CVD lineage: the parts catalogue, builder and exports come from
 [PVD](https://github.com/DrigandMossa/PVD). Standard library only, Python 3.8+.
 
 ```
+python -m samvd --friendly          guided walkthrough in plain language  <- start here
 python -m samvd                     open the graphical window
-python -m samvd --wizard            answer text prompts instead
+python -m samvd --wizard            answer text prompts for every catalogue choice
 python -m samvd --list              show arms, payloads and parts
 python -m samvd --example DIR       write a runnable example patient set
 python -m samvd --gate ...          run the eligibility gate only, build nothing
 ```
+
+## The guided walkthrough
+
+`--friendly` asks a few questions in ordinary language, runs the same eligibility gate the
+rest of the tool runs, and then ranks every design with the reasoning attached — including
+the refusals, which carry most of the useful information. It will offer to write the design
+files for the top suggestion.
+
+```
+python -m samvd --friendly
+python -m samvd --friendly --auto     # no questions; every answer left as "not known"
+```
+
+It is deliberately honest about three things a friendly wrapper makes easy to blur:
+
+- **A sequence file does not choose a therapy.** It is asked for first because people expect
+  to be asked, and then the walkthrough says what it does settle (whose allele goes inside
+  the payload) and what it does not (which arm suits anyone — that is serology, disease
+  activity and biopsy).
+- **"I'm not sure" is a real answer to every question**, and the walkthrough says what each
+  unknown costs. Every default means *not known*, and the gate stops at *not known* — so
+  `--auto`, which takes every default, correctly holds back both antigen-specific arms.
+- **Nothing in it advises starting or stopping any medication.** A continuing statin blocks
+  the antigen-specific designs, so the walkthrough explains the design precondition and
+  says in as many words that whether a particular person stops a particular drug is a
+  decision with their own clinician. `test_friendly.py` asserts that no output line reads
+  as medication advice.
+
+The ranking itself lives in `samvd/advise.py`, apart from the console, so it is testable:
+which arm leads depends on disease activity (an active CK puts the fast arms first, a quiet
+one puts the durable arm first), the reason cites the patient's own numbers, and every
+blocked design carries both why not and what would change it — a serology repeat, a biopsy
+stain, an HLA type.
 
 ---
 

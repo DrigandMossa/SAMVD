@@ -71,6 +71,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.list:
         print_catalog()
         return 0
+    if args.friendly:
+        from ..friendly import run as friendly_run
+        return friendly_run(auto=args.auto, outdir=args.out if args.out != "." else "samvd_design")
     if args.example:
         try:
             paths = write_example(args.example)

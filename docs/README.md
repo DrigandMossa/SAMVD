@@ -1,5 +1,7 @@
 # Notes
 
+- [guided-walkthrough.md](guided-walkthrough.md) — `--friendly`: how the ranking works,
+  and the three honesty constraints it is tested against
 - [start-here.md](start-here.md) — fifteen minutes, no downloads
 - [tolerance-program.md](tolerance-program.md) — the liver, the dead active site, whole
   domain versus peptides, and what the arm cannot do

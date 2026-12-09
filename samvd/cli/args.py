@@ -57,10 +57,19 @@ def build_parser() -> argparse.ArgumentParser:
         description="Vector designer for statin-associated autoimmune myopathy "
                     "(anti-HMGCR immune-mediated necrotizing myopathy): rewrite the CD4 "
                     "instruction, delete the B-cell instruction, or block the effector step.",
-        epilog="Run with no arguments to open the graphical window. Use --list for the catalogue.")
+        epilog="Run with no arguments to open the graphical window. --friendly for a guided "
+               "walkthrough in plain language. --list for the catalogue.")
     p.add_argument("--gui", action="store_true",
                    help="open the graphical window (the default with no arguments)")
-    p.add_argument("--wizard", action="store_true", help="answer text prompts instead")
+    p.add_argument("--friendly", action="store_true",
+                   help="guided walkthrough in plain language: answer a few questions and "
+                        "see which designs fit and why (start here if the catalogue means "
+                        "nothing to you yet)")
+    p.add_argument("--auto", action="store_true",
+                   help="with --friendly: run without questions, taking the default answer "
+                        "each time")
+    p.add_argument("--wizard", action="store_true",
+                   help="answer text prompts for every catalogue choice instead")
     p.add_argument("--list", action="store_true", help="list arms, payloads, parts, then exit")
     p.add_argument("--gate", action="store_true",
                    help="run the eligibility gate and print the decision trail, build nothing")

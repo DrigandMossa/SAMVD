@@ -89,6 +89,24 @@ class Gate:
 
 
 @dataclass
+class Recommendation:
+    """One suggested design, with the reason it is suggested and the reason it is ranked
+    where it is.  Follows CVD's recommendation idiom: a rule-based design suggestion, never
+    a prediction of response and never a treatment recommendation.
+    """
+    arm: str
+    payload: str
+    title: str
+    reason: str                        # what it does, and why here, in plain language
+    status: str                        # recommended / possible / blocked
+    limits: str = ""                   # what this design will not do
+    blockers: List[str] = field(default_factory=list)   # why not, if blocked
+    unblock: List[str] = field(default_factory=list)     # what would change the answer
+    gate: Optional[Gate] = None
+    score: float = 0.0
+
+
+@dataclass
 class Feature:
     id: str
     name: str
