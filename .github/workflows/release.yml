@@ -1,0 +1,120 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # One native single-file binary per platform, via PyInstaller.
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bin: samvd
+            asset: samvd-linux-x86_64
+          - os: macos-latest
+            bin: samvd
+            asset: samvd-macos-arm64
+          - os: windows-latest
+            bin: samvd.exe
+            asset: samvd-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest tests/ -q
+      - run: pyinstaller samvd.spec
+      # Smoke-test the frozen binary before it ships: a spec that misses a lazy
+      # import builds cleanly and fails on first run.
+      - name: Smoke-test the binary
+        shell: bash
+        run: |
+          ./dist/${{ matrix.bin }} --version
+          ./dist/${{ matrix.bin }} --list > /dev/null
+      - name: Name the binary for this platform
+        shell: bash
+        run: mv "dist/${{ matrix.bin }}" "dist/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  # A portable fallback. samvd is stdlib-only, so a zipapp is a genuine single
+  # file that runs on any OS and architecture with Python 3.8+ installed.
+  zipapp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Rebuild from the tagged tree rather than shipping the committed copy,
+      # and let the drift test below decide whether the two agree.
+      - name: Build samvd.pyz
+        run: ./tools/build-zipapp.sh
+      - run: pip install -r requirements-dev.txt
+      - name: Check the committed samvd.pyz was not stale
+        run: python -m pytest tests/test_zipapp.py -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samvd.pyz
+          path: samvd.pyz
+          if-no-files-found: error
+
+  # Attach everything to a GitHub Release, so the binaries are downloadable
+  # without a login and do not expire with the Actions run.
+  publish:
+    needs: [build, zipapp]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - run: ls -l assets
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'MD'
+          Vector designer for statin-associated autoimmune myopathy (anti-HMGCR
+          immune-mediated necrotizing myopathy) — the tolerance, deletion and
+          shield arms, with an eligibility gate applied before any cassette is
+          laid out.
+
+          ## Which file to download
+
+          | File | For |
+          |---|---|
+          | `samvd-windows-x86_64.exe` | Windows |
+          | `samvd-macos-arm64` | macOS, Apple silicon |
+          | `samvd-linux-x86_64` | Linux |
+          | `samvd.pyz` | Any OS with Python 3.8+ installed |
+
+          Run with no arguments for the window; `--help` for the command-line
+          tool; `--example DIR` writes a synthetic patient set that exercises
+          the eligibility gate.
+
+          On macOS and Linux, make it executable first: `chmod +x samvd-*`.
+          macOS and Windows will both warn about an unsigned binary from an
+          unidentified developer — these are unsigned.
+
+          **Research design tool.** Library elements use typical lengths and are
+          written as runs of `N` until verified sequences are supplied. Nothing
+          here is a clinical protocol. See `docs/` for the design notes behind
+          the gate rules.
+          MD
+          gh release create "${GITHUB_REF_NAME}" assets/* \
+            --title "samvd ${GITHUB_REF_NAME}" \
+            --notes-file notes.md
