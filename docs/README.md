@@ -1,5 +1,7 @@
 # Notes
 
+- [point-and-click.md](point-and-click.md) — `samvd_easy.py`: the double-click window, why
+  it holds no logic, and what is verified about it given that it cannot be rendered here
 - [guided-walkthrough.md](guided-walkthrough.md) — `--friendly`: how the ranking works,
   and the three honesty constraints it is tested against
 - [start-here.md](start-here.md) — fifteen minutes, no downloads

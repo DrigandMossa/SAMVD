@@ -8,14 +8,51 @@ Built on the CVD lineage: the parts catalogue, builder and exports come from
 [CVD](https://github.com/DrigandMossa/CVD), the patient-sequence gate from
 [PVD](https://github.com/DrigandMossa/PVD). Standard library only, Python 3.8+.
 
+**Not comfortable with a terminal?** Double-click **`samvd_easy.py`**. A window opens and
+asks three questions with the answers to click; nothing has to be typed and nothing has to
+be understood in advance. See [the point-and-click window](#the-point-and-click-window) below.
+
 ```
-python -m samvd --friendly          guided walkthrough in plain language  <- start here
-python -m samvd                     open the graphical window
+samvd_easy.py                       double-click it: point-and-click window  <- start here
+python -m samvd --friendly          guided walkthrough in plain language
+python -m samvd                     the full designer window
 python -m samvd --wizard            answer text prompts for every catalogue choice
 python -m samvd --list              show arms, payloads and parts
 python -m samvd --example DIR       write a runnable example patient set
 python -m samvd --gate ...          run the eligibility gate only, build nothing
 ```
+
+## The point-and-click window
+
+`samvd_easy.py` is a separate file you double-click. No commands, no typing, no terminal.
+
+Three questions, each with the answers to pick from and each explaining what it changes:
+which antibody was found, whether a statin is still being taken, and whether the biopsy
+mentioned complement. Then two optional boxes (the CK level, and HLA typing if it exists),
+and a file picker for a sequence file if there is one. Then the answer: the three approaches
+explained in plain language, ranked for those answers, each with how fast it is, how lasting,
+how much of the immune system it touches, what it actually involves, what it will not do, and
+the caveats it carries. The ones that do not fit are shown too, with what would change that.
+A button saves the design files to the Desktop.
+
+It holds **no logic of its own**. The questions, the answer handling and the save step live in
+[`samvd/easy.py`](samvd/easy.py); the window file is widgets. That split is deliberate: a file
+that imports tkinter at module scope cannot be imported at all on a machine without tkinter,
+so anything inside it is untestable exactly where it is hardest to debug — and this is the
+entry point written for the people least able to diagnose a failure. The same split the main
+designer window already uses for `gui/state.py`.
+
+Honesty constraints are tested rather than intended: every option value is asserted against
+the profile reader's own vocabulary, so the window cannot collect an answer the gate then
+rejects; the questions are grepped for jargon (`payload`, `capsid`, `epitope`, `titre`...);
+clicking straight through lands every question on "I don't know", which correctly holds back
+both target-specific arms rather than clearing them; and the whole source is grepped for any
+phrasing that would read as advice to start or stop a medication.
+
+If tkinter is missing it prints the install command for the reader's platform and the
+equivalent terminal command, rather than a traceback. If anything else fails it shows the
+error in a dialog instead of closing — a double-clicked script that dies usually vanishes
+before anything can be read.
 
 ## The guided walkthrough
 

@@ -121,6 +121,35 @@ def plain_warning(text: str) -> str:
     return text
 
 
+# The three arms compared on the four things a reader actually wants compared, in the
+# order they tend to ask. Kept here rather than in the window so it is covered by tests and
+# so the window and the walkthrough cannot drift apart on it.
+AT_A_GLANCE = {
+    "tolerance": dict(
+        speed="Slow. Months before anything measurable changes.",
+        lasting="Potentially the most lasting of the three, because it changes what the "
+                "immune system has learnt rather than blocking what it does.",
+        reach="Touches only the immune cells that react to HMGCR. The rest of your immune "
+              "system is left alone, so it is not immune suppression.",
+        how="A single infusion into a vein. The gene goes to the liver and stays there."),
+    "deletion": dict(
+        speed="Weeks. Antibody levels fall as the existing antibody clears.",
+        lasting="Long, though the antibody can return if the immune system produces new "
+                "cells that make it.",
+        reach="Removes one specific group of immune cells - the ones making this antibody - "
+              "and leaves the rest of your defences intact.",
+        how="Your own T cells are collected, modified in a laboratory over several weeks, "
+            "and returned to you. A specialist centre, not an outpatient visit."),
+    "shield": dict(
+        speed="The fastest of the three. Weeks.",
+        lasting="Lasts as long as the delivered gene keeps working in the muscle. It does "
+                "not change the immune attack, so it does not build on itself.",
+        reach="Does not touch your immune system at all. It protects the muscle fibre from "
+              "the damage instead of preventing the attack.",
+        how="A single infusion into a vein, aimed at skeletal muscle."),
+}
+
+
 def what_the_sequence_decides(gene: str, found: bool) -> str:
     """The honest answer to "what does my sequence file tell you?"."""
     if not found:
