@@ -273,5 +273,93 @@ class RegionOverride(unittest.TestCase):
         self.assertEqual([v.pos for v in moved.epitope], [400])
 
 
+class AfterTheDose(unittest.TestCase):
+    """The entry gate says whether the vector arrives. These say whether it worked."""
+
+    def test_each_arm_carries_a_monitoring_frame_and_its_own_failure_reading(self):
+        for payload, arm in (("HMGCR-CD-dead", "tolerance"), ("HMGCR-CAAR", "deletion"),
+                             ("CD55-CD59", "shield")):
+            g = run_gate(Config(profile=good_profile()), payload)
+            text = " ".join(t for _lv, t in g.findings)
+            self.assertIn("Monitoring after dosing", text, arm)
+            self.assertIn("counts as failed when", text, arm)
+
+    def test_the_tolerance_arm_watches_for_priming_against_the_patients_own_baseline(self):
+        g = run_gate(Config(profile=good_profile()), "HMGCR-CD-dead")
+        failure = [t for t in levels(g, "warn") if "counts as failed" in t]
+        self.assertTrue(failure)
+        self.assertIn("pre-dose baseline", failure[0])
+        self.assertIn("same assay", failure[0])
+
+    def test_the_shield_arm_does_not_use_titre_as_its_endpoint(self):
+        g = run_gate(Config(profile=good_profile()), "CD55-CD59")
+        monitoring = [t for t in levels(g, "info") if "Monitoring after dosing" in t]
+        self.assertTrue(monitoring)
+        self.assertNotIn("anti-HMGCR titre", monitoring[0])
+
+
+class Reversibility(unittest.TestCase):
+    """The three arms are offered as parallel choices and are not parallel here."""
+
+    def test_the_two_arms_that_cannot_be_undone_say_so_as_a_warning(self):
+        for payload in ("HMGCR-CD-dead", "HMGCR-CAAR"):
+            g = run_gate(Config(profile=good_profile()), payload)
+            said = [t for t in levels(g, "warn") if t.startswith("Reversibility:")]
+            self.assertTrue(said, payload)
+
+    def test_the_shield_arm_says_it_stops_when_you_stop(self):
+        g = run_gate(Config(profile=good_profile()), "CD55-CD59")
+        said = [t for t in levels(g, "info") if t.startswith("Reversibility:")]
+        self.assertTrue(said)
+        self.assertIn("stops when you stop", said[0])
+
+
+class TheInstructionNoArmAddresses(unittest.TestCase):
+    def test_antigen_availability_is_in_the_decision_trail_of_every_design(self):
+        for payload in ("HMGCR-CD-dead", "HMGCR-CAAR", "CD55-CD59"):
+            g = run_gate(Config(profile=good_profile()), payload)
+            said = [t for t in levels(g, "warn")
+                    if "Antigen availability is not addressed" in t]
+            self.assertTrue(said, payload)
+
+
+class MembraneRulePerArm(unittest.TestCase):
+    """Stated once, the rule reads as if it only applies to the first arm."""
+
+    def test_the_reason_differs_between_the_tolerance_and_deletion_arms(self):
+        tol = run_gate(Config(profile=good_profile()), "HMGCR-CD-dead")
+        dele = run_gate(Config(profile=good_profile()), "HMGCR-CAAR")
+        t = next(x for x in levels(tol, "info") if "wrong window" in x)
+        d = next(x for x in levels(dele, "info") if "wrong window" in x)
+        self.assertNotEqual(t, d)
+        self.assertIn("re-educates", t)
+        self.assertIn("on purpose", d)
+
+
+class AlleleCohorts(unittest.TestCase):
+    def test_a_risk_allele_is_reported_with_the_population_and_its_citation(self):
+        g = run_gate(Config(profile=good_profile(hla_drb1=["DRB1*11:01"])), "CD55-CD59")
+        said = next(t for t in levels(g, "info") if t.startswith("DRB1*11:01"))
+        self.assertIn("European-American", said)
+        self.assertIn("22422616", said)
+
+    def test_an_allele_with_no_traced_cohort_says_untraced(self):
+        g = run_gate(Config(profile=good_profile(hla_drb1=["DRB1*07:01"])), "CD55-CD59")
+        said = next(t for t in levels(g, "info") if t.startswith("DRB1*07:01"))
+        self.assertIn("untraced", said)
+
+
+class StatinReExposure(unittest.TestCase):
+    def test_the_tolerance_arm_answers_the_question_instead_of_leaving_it_open(self):
+        g = run_gate(Config(profile=good_profile()), "HMGCR-CD-dead")
+        said = [t for t in levels(g, "info") if t.startswith("Statin re-exposure.")]
+        self.assertTrue(said)
+        self.assertIn("not an endpoint of this design", said[0])
+
+    def test_the_other_arms_do_not_raise_it(self):
+        g = run_gate(Config(profile=good_profile()), "CD55-CD59")
+        self.assertFalse([t for _lv, t in g.findings if t.startswith("Statin re-exposure.")])
+
+
 if __name__ == "__main__":
     unittest.main()

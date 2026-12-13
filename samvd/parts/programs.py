@@ -3,6 +3,12 @@
 The arms are ordered by where they cut into the disease, from the instruction that issues
 the attack to the step that carries it out.  Only the first one rewrites anything; the other
 two are the ones that work this month.
+
+They are offered as parallel choices and they are not parallel in one respect: the shield
+stops when you stop redosing, while liver tolerisation and ex-vivo deletion of the
+anti-HMGCR B-cell compartment do not.  Each arm therefore carries `reversible` and
+`reversible_note`, and the gate states it with the selection rather than leaving the reader
+to infer it from the mechanism.
 """
 
 PROGRAMS = {
@@ -12,6 +18,13 @@ PROGRAMS = {
         default="HMGCR-CD-dead", vector="aav",
         promoter="ApoE-hAAT", capsid="AAV8",
         route="in-vivo",
+        reversible=False,
+        reversible_note="this arm cannot be stopped. A single AAV dose to the liver "
+                        "persists as episomal DNA in non-dividing hepatocytes, and the "
+                        "change it makes is to the repertoire, which is the point: an "
+                        "effect that outlasts the dose cannot be withdrawn if it is "
+                        "unwanted. Anti-AAV8 titre also rises after dosing and closes "
+                        "re-dosing with the same capsid, so this is one attempt.",
         tip="Expresses the autoantigen in hepatocytes, where presentation is tolerogenic by "
             "default, so the HMGCR-specific helper response is re-educated rather than "
             "suppressed. This is the arm that changes the instruction instead of blocking "
@@ -25,6 +38,12 @@ PROGRAMS = {
         default="HMGCR-CAAR", vector="lenti",
         promoter="MND", capsid="VSV-G",
         route="ex-vivo",
+        reversible=False,
+        reversible_note="this arm cannot be undone. Ex-vivo deletion of the anti-HMGCR "
+                        "B-cell compartment removes those cells permanently, and the "
+                        "receptor is integrated into a T cell that persists and divides. "
+                        "If the specificity turns out to be wrong, or the compartment is "
+                        "needed later, there is nothing to stop.",
         tip="A chimeric autoantibody receptor displays HMGCR itself, so the engineered T "
             "cell kills the anti-HMGCR B cells and nothing else: the specificity broad "
             "B-cell depletion gives up. Lentiviral, autologous, ex vivo, so anti-capsid "
@@ -38,6 +57,12 @@ PROGRAMS = {
         default="CD55-CD59", vector="aav",
         promoter="MHCK7", capsid="AAVrh74",
         route="in-vivo",
+        reversible=True,
+        reversible_note="this arm stops when you stop. It changes no immune instruction, "
+                        "so its effect lasts as long as the regulator is expressed and "
+                        "fades when it is not. That is the trade against the other two: "
+                        "the reversible arm is also the one that leaves the cause in "
+                        "place. Re-dosing is still limited by anti-AAVrh74 titre.",
         tip="Puts a complement regulator on the sarcolemma, so the membrane attack complex "
             "stops forming on the fibres the antibody has marked. It changes no immune "
             "instruction at all and the autoantibody keeps being made; what it buys is the "

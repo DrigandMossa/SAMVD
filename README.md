@@ -98,14 +98,50 @@ running, and they come apart:
 | # | Instruction | Where it lives | What rewrites it |
 |---|---|---|---|
 | 1 | **Antigen availability** — statins upregulate HMGCR, and regenerating fibres express it hardest, so the damage raises the antigen that drives the damage | muscle | statin withdrawal; nothing in this tool |
-| 2 | **The CD4 instruction** — an HLA class II restricted helper response against HMGCR, with DRB1\*11:01 the dominant risk allele | lymph node | the **tolerance** arm |
-| 3 | **The B-cell instruction** — anti-HMGCR IgG, which is pathogenic rather than incidental: patient IgG transferred into mice produces weakness, and titre tracks creatine kinase and strength | marrow, blood | the **deletion** arm |
+| 2 | **The CD4 instruction** — an HLA class II restricted helper response against HMGCR, with DRB1\*11:01 the dominant risk allele in European-American and African-American cohorts (PMID 22422616) | lymph node | the **tolerance** arm |
+| 3 | **The B-cell instruction** — anti-HMGCR IgG, which is pathogenic rather than incidental: patient IgG transferred into mice produces weakness (PMID 30309969), and titre tracks creatine kinase and strength | marrow, blood | the **deletion** arm |
 | 4 | **The effector step** — complement. C5b-9 is deposited on the sarcolemma of fibres that are not yet necrotic, and the passive-transfer weakness is complement-dependent | the fibre surface | the **shield** arm |
 
 Only instruction 2 is an instruction in the sense the request implies. Rewriting it is the
 only intervention here that can outlast its own dose, and the only one that leaves the rest
 of the immune system intact. It is also the slowest, which is why the designer's recommended
 regimens pair it with something that acts on 3 or 4.
+
+**Instruction 1 is not addressed by any arm, and the gate says so with every design.** It
+used to be admitted here and only here, which is the wrong place: the README stays behind and
+the `.gate.txt` decision trail travels with the design, so the admission is now a finding in
+the trail.
+
+### Which arm can be stopped
+
+The three arms are offered as parallel choices and they are not parallel in this respect, so
+each design states its own:
+
+| Arm | Can it be stopped? |
+|---|---|
+| **tolerance** | No. A single AAV dose persists in non-dividing hepatocytes and the change is to the repertoire, which is the point — but an effect that outlasts the dose cannot be withdrawn. Anti-AAV8 titre rises after dosing and closes re-dosing, so it is one attempt |
+| **deletion** | No. Ex-vivo deletion of the anti-HMGCR B-cell compartment is permanent, and the receptor is integrated into a T cell that persists and divides |
+| **shield** | Yes. It changes no immune instruction, so it lasts as long as the regulator is expressed. That is the trade: the reversible arm is the one that leaves the cause in place |
+
+### What gets measured after the dose
+
+The gate checks the anti-AAV titre at entry, which answers whether the vector arrives. It
+does not answer whether the arm worked, so every design carries a monitoring frame and the
+reading that counts as that arm failing. For the tolerance arm the failure to look for is the
+opposite of tolerance: **priming**, seen as an anti-HMGCR titre at or above twice the
+pre-dose baseline, confirmed on a second sample at least four weeks later, in the same assay.
+The fold rise is relative because assays are not comparable to each other, and it is a
+flagging convention rather than a diagnostic threshold.
+
+### May a statin be resumed?
+
+Re-exposure is the only clinical reason to tolerise rather than shield, so the question gets
+an answer even though the answer is no: **it is not an endpoint of this design, and nothing
+here supports resuming a statin.** The arm is built to stop the response, not to license the
+exposure that started it. A statin upregulates the antigen, so re-exposure is the hardest
+test tolerance could be put to, and it would have to be studied deliberately rather than
+assumed from a falling titre. Where lipid lowering is still needed, the non-statin agents do
+not carry this association.
 
 ## The three arms
 
@@ -271,8 +307,27 @@ where the real run fails is worse than no dry run.
 
 Five files per vector: `.gb` (GenBank, with the allele and the gate decision in the header
 comments), `.fasta`, `.svg` (linear map), `.txt` (summary and every design check), and
-`.gate.txt` — the decision trail, the profile as supplied, both rule sets, and the payload
-reference.
+`.gate.txt` — the decision trail, the profile as supplied, both rule sets, the payload
+reference, and the sources the design leans on.
+
+## Sources
+
+Two published findings carry weight in the gate's reasoning, and both are named where they
+are used rather than left as background:
+
+- **Patient IgG is pathogenic.** In vivo pathogenicity of IgG from patients with anti-SRP or
+  anti-HMGCR autoantibodies in immune-mediated necrotising myopathy. *Annals of the Rheumatic
+  Diseases* 2019;78(1):131, first published 11 October 2018. PMID 30309969.
+- **DRB1\*11:01 is the dominant class II association.** Mammen AL, Gaudet D, Brisson D,
+  Christopher-Stine L, Lloyd TE, Leffell MS, Zachary AA. Increased frequency of DRB1\*11:01 in
+  anti-HMG-CoA reductase-associated autoimmune myopathy. *Arthritis Care & Research (Hoboken)*
+  2012;64(8):1233-1237. PMID 22422616.
+
+Each risk allele in the library carries the population its association was reported in, rather
+than sitting in a flat list, because an association found in one population says nothing about
+a patient from another and a peptide concatemer is a bet on restriction. An allele whose
+cohort this library has not traced says `untraced` rather than borrowing one of the citations
+above.
 
 ## What this is not
 

@@ -24,6 +24,33 @@ from ..seqops import translate
 
 DOMAIN_RANGES = {"catalytic": TARGET["catalytic"], "membrane": TARGET["membrane"]}
 
+# Why a membrane-region epitope is the wrong answer, stated once per arm, because the
+# reason is not the same in each.  A rule given once reads as if it only applies to the
+# first arm, and the receptor arm puts HMGCR on the cell surface on purpose.
+MEMBRANE_RULE_BY_ARM = {
+    "tolerance": "The tolerogen re-educates T cells against the peptides it contains and "
+                 "no others, so a payload drawn from the catalytic domain leaves a "
+                 "membrane-region epitope untouched, and an untouched epitope is an "
+                 "intact instruction. The membrane region is also a sterol-sensing "
+                 "transmembrane stretch: expressed as a soluble tolerogen it is the part "
+                 "of the protein least likely to fold or be processed as the native "
+                 "antigen, which is a second reason not to swap it in.",
+    "deletion": "This arm displays HMGCR on the T cell's own surface on purpose, so the "
+                "same region is the wrong choice here for a different reason: the "
+                "receptor is found only by a B cell whose immunoglobulin binds the "
+                "surface it shows. A displayed domain that this patient's autoantibody "
+                "does not bind produces an engineered cell that kills nothing, and "
+                "putting a transmembrane sterol-sensing region into a receptor "
+                "ectodomain is a folding problem on top of that.",
+    "shield": "This arm carries no HMGCR at all, so epitope mapping does not constrain "
+              "it. That is also why it is the only arm available in seronegative disease.",
+}
+
+
+def membrane_rule(arm: str) -> str:
+    """The reason a membrane-region epitope is wrong for this particular arm."""
+    return MEMBRANE_RULE_BY_ARM.get(arm, "")
+
 
 def check_mapping(payload: str, epitope_domain: str, catalytic_start: int = 0
                   ) -> Tuple[bool, List[Tuple[str, str]]]:
@@ -51,13 +78,12 @@ def check_mapping(payload: str, epitope_domain: str, catalytic_start: int = 0
                          % (epitope_domain, d_lo, d_hi, name, lo, hi)))
         return True, findings
 
+    arm = PAYLOADS[payload]["arm"]
     findings.append(("error", "Patient's autoantibody maps to the %s region (residues %d-%d) and the "
                      "payload's %s covers residues %d-%d, so the construct does not contain the "
-                     "epitope this patient's immune system is reading. A tolerogen would re-educate "
-                     "against peptides that are not the ones being attacked, and a receptor would "
-                     "display a surface this patient's autoantibody does not bind. Build the "
-                     "construct against the mapped region instead."
-                     % (epitope_domain, d_lo, d_hi, name, lo, hi)))
+                     "epitope this patient's immune system is reading. Build the construct against "
+                     "the mapped region instead. For the %s arm: %s"
+                     % (epitope_domain, d_lo, d_hi, name, lo, hi, arm, membrane_rule(arm))))
     return False, findings
 
 

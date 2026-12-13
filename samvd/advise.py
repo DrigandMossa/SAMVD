@@ -110,6 +110,38 @@ PLAIN_WARNINGS = [
     ("is not specific enough",
      "The HLA type given was not detailed enough to use. Two numbers are needed, as in "
      "11:01, because types that share the first number can behave differently."),
+    ("times the pre-dose baseline",
+     "This approach is meant to teach the immune system to leave the enzyme alone, and it "
+     "can do the opposite: the antibody level can go up instead of down. So the antibody "
+     "would be measured before the dose and then over the following year, in the same "
+     "laboratory test, and a level that doubles and stays up means this approach has gone "
+     "the wrong way rather than simply not worked yet."),
+    ("Titre not falling by week 12",
+     "If the antibody level has not started falling three months after the cells are "
+     "given, with the antibody-making cells cleared, that points to long-lived cells in "
+     "the bone marrow that this treatment cannot reach, rather than to a treatment that "
+     "was made or given badly."),
+    ("Creatine kinase and strength not improving",
+     "This approach protects the muscle fibre and leaves the antibody alone, so the muscle "
+     "enzyme level and your strength are what say whether it is working. If those are not "
+     "improving while it is switched on, it is not working, and the antibody level says "
+     "nothing about it either way."),
+    ("cannot be stopped",
+     "This one cannot be taken back. It is a single dose that settles in the liver and "
+     "changes what the immune system has learnt, which is the point of it, but an effect "
+     "that outlasts the dose also cannot be withdrawn if it turns out to be unwanted. The "
+     "same dose cannot be given twice either, because the body makes antibodies to the "
+     "delivery shell."),
+    ("cannot be undone",
+     "This one cannot be taken back. The immune cells that make the antibody are removed "
+     "for good, and the engineered cells that remove them stay and multiply. If the target "
+     "turns out to be the wrong one, there is nothing to switch off."),
+    ("Antigen availability is not addressed",
+     "None of the three approaches lowers the amount of the enzyme in the muscle itself, "
+     "and muscle that is repairing makes more of it, so the damage keeps feeding the thing "
+     "that causes the damage. Stopping the statin removes the first push and not that "
+     "loop. This is the one part of the problem the design leaves running, and it is worth "
+     "knowing that."),
 ]
 
 

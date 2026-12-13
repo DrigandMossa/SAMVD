@@ -30,7 +30,8 @@ from typing import List, Tuple
 
 from ..model import Config, Gate
 from ..parts.immunology import (AAV_NAB_PERMISSIVE, ANTIBODIES, CK_VERY_HIGH,
-                                COMPLEMENT_EVIDENCE, IGG_HALF_LIFE_DAYS)
+                                COMPLEMENT_EVIDENCE, IGG_HALF_LIFE_DAYS, MONITORING,
+                                RE_EXPOSURE, source)
 from ..parts.payloads import PAYLOADS, region_map
 from ..parts.programs import PROGRAMS
 from . import epitope as epi
@@ -163,6 +164,10 @@ def run_gate(cfg: Config, payload: str, catalytic_start: int = 0) -> Gate:
 
     # ---- 8. does the construct contain what is being attacked? -------
     if p.get("epitope"):
+        rule_text = epi.membrane_rule(p["arm"])
+        if rule_text:
+            find.append(("info", "Why the membrane region is the wrong window for the %s arm: %s"
+                         % (p["arm"], rule_text)))
         ok, f = epi.check_mapping(payload, prof.epitope_domain, catalytic_start)
         find.extend(f)
         if not ok:
@@ -338,6 +343,57 @@ def _timeline_notes(g: Gate, cfg: Config) -> None:
         find.append(("warn", "No creatine kinase supplied. It is the cheapest measure of whether this "
                      "disease is active right now, and activity decides whether a slow arm is "
                      "appropriate at all."))
+
+    _reversibility_note(g, arm)
+    _monitoring_note(g, arm)
+    _antigen_availability_note(g, arm)
+    if arm == "tolerance":
+        find.append(("info", "Statin re-exposure. " + RE_EXPOSURE))
+
+
+def _reversibility_note(g: Gate, arm: str) -> None:
+    """Which arm can be stopped, and which one cannot.  The three arms are offered as
+    parallel choices and they are not parallel in this respect."""
+    prog = PROGRAMS.get(arm, {})
+    reversible = prog.get("reversible")
+    if reversible is None:
+        return
+    level = "info" if reversible else "warn"
+    g.findings.append((level, "Reversibility: %s" % prog.get("reversible_note", "")))
+
+
+def _monitoring_note(g: Gate, arm: str) -> None:
+    """What to measure after the dose, and the reading that counts as this arm failing.
+
+    The entry gate answers whether the vector arrives.  It does not answer whether the arm
+    worked, and an arm with no schedule for detecting its own failure mode cannot be said
+    to have succeeded either.
+    """
+    plan = MONITORING.get(arm)
+    if not plan:
+        return
+    weeks = ", ".join(str(w) for w in plan["weeks"])
+    g.findings.append(("info", "Monitoring after dosing, at weeks %s: %s. %s"
+                       % (weeks, "; ".join(plan["measure"]), plan["note"])))
+    g.findings.append(("warn", "This arm counts as failed when: %s" % plan["failure"]))
+
+
+def _antigen_availability_note(g: Gate, arm: str) -> None:
+    """Instruction 1 of four, and the one no arm in this catalogue addresses.
+
+    The README admitted this and the README stays behind; the decision trail travels with
+    the design, so it belongs here.
+    """
+    g.findings.append((
+        "warn",
+        "Antigen availability is not addressed by any arm in this catalogue. Statins "
+        "upregulate HMGCR and regenerating fibres express it most strongly, so the damage "
+        "itself keeps raising the antigen that drives the damage. Withdrawing the statin "
+        "removes the initiating push and not the loop, and nothing designed here lowers "
+        "antigen in the muscle. Of the four instructions this disease issues, this design "
+        "acts on the CD4 instruction, the B-cell instruction and the effector step, and "
+        "leaves the first one running. Patient IgG transferred into mice produces weakness "
+        "(%s), so the loop is not hypothetical." % source("passive_transfer")))
 
 
 def gate_lines(g: Gate, catalytic_start: int = 0) -> List[str]:

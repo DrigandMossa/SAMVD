@@ -3,6 +3,7 @@
 from typing import List
 
 from ..model import Design
+from ..parts.immunology import REFERENCES
 from ..parts.payloads import PAYLOADS, TARGET
 from ..patient.gate import gate_lines
 from ..patient.profile import profile_lines
@@ -80,6 +81,15 @@ def to_gate_report(d: Design, catalytic_start: int = 0) -> str:
                 "  anti-HMGCR autoantibodies have been reported to bind.",
                 "  Active-site residues in the library annotation: %s."
                 % ", ".join(str(x) for x in TARGET["active_site"])]
+
+    out += ["", "Sources", "The two published findings this design leans on:"]
+    for _key, (_label, full, pmid) in sorted(REFERENCES.items()):
+        out.append("  - %s%s" % (full, "  PMID %s" % pmid if pmid else ""))
+    out += ["", "An association in the library that carries no citation says so where it appears",
+            "rather than borrowing one of these. Each risk allele carries the population its",
+            "association was reported in, because an allele without its cohort is not a usable",
+            "fact: an association found in one population says nothing about a patient from",
+            "another, and a peptide concatemer is a bet on restriction."]
 
     out += ["", "Region and epitope boundaries in the library are approximate: they route a difference",
             "to the right rule but are no substitute for the RefSeq record or for this patient's own",

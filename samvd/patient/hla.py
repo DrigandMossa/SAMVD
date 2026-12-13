@@ -19,7 +19,7 @@ What it does NOT do, and what nothing downstream may do with its output:
 
 from typing import List, Tuple
 
-from ..parts.immunology import RISK_ALLELES
+from ..parts.immunology import RISK_ALLELES, source
 from ..parts.payloads import PAYLOADS
 
 
@@ -53,6 +53,17 @@ def restriction_check(payload: str, typed: List[str]) -> Tuple[bool, List[Tuple[
     return False, findings
 
 
+def _cohort(entry: dict) -> str:
+    """The population an association was reported in, with its citation where there is one.
+
+    An allele without its cohort is not a usable fact: an association found in one
+    population says nothing about a patient from another.
+    """
+    where = entry.get("population", "untraced")
+    key = entry.get("ref")
+    return "%s (%s)" % (where, source(key)) if key else where
+
+
 def risk_allele_notes(typed: List[str], antibody: str) -> List[Tuple[str, str]]:
     """Context on the type, phrased so it cannot be mistaken for a diagnostic result."""
     out: List[Tuple[str, str]] = []
@@ -62,17 +73,18 @@ def risk_allele_notes(typed: List[str], antibody: str) -> List[Tuple[str, str]]:
         entry = RISK_ALLELES.get(allele)
         if not entry:
             continue
+        cohort = _cohort(entry)
         if entry["antigen"] == "HMGCR":
-            out.append(("info", "%s is the %s class II association reported in anti-HMGCR myopathy. %s "
-                        "This is background on the cohort, not a finding about this patient: the "
+            out.append(("info", "%s is the %s class II association reported in anti-HMGCR myopathy, in "
+                        "%s. %s This is background on the cohort, not a finding about this patient: the "
                         "diagnosis rests on serology, creatine kinase and biopsy, and this tool reads "
                         "the type only to check peptide presentation."
-                        % (allele, entry["strength"], entry["note"])))
+                        % (allele, entry["strength"], cohort, entry["note"])))
         else:
-            out.append(("info", "%s is associated with anti-%s myopathy rather than the anti-HMGCR form. "
-                        "%s It does not contradict a positive anti-HMGCR result, which is the finding "
-                        "that decides the antigen here."
-                        % (allele, entry["antigen"], entry["note"])))
+            out.append(("info", "%s is associated with anti-%s myopathy rather than the anti-HMGCR form, "
+                        "in %s. %s It does not contradict a positive anti-HMGCR result, which is the "
+                        "finding that decides the antigen here."
+                        % (allele, entry["antigen"], cohort, entry["note"])))
     if antibody == "anti-HMGCR" and not any(
             RISK_ALLELES.get(a, {}).get("antigen") == "HMGCR" for a in typed):
         out.append(("info", "None of the reported HMGCR-associated DRB1 alleles are present. Many "
