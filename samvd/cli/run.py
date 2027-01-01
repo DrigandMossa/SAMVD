@@ -13,6 +13,8 @@ from ..model import Config, Design
 from ..parts.payloads import PAYLOADS
 from ..parts.programs import PROGRAMS, REGIMENS
 from ..patient.gate import run_gate
+from ..variants import gene_report, run_comparison, write_gene_files
+from ..variants.program import CLOSING, genes as vcf_genes
 from .args import build_parser, config_from_args, default_detarget, print_catalog
 from .example import write_example
 from .wizard import wizard
@@ -85,6 +87,23 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("  " + p)
         print("\nStart with %s" % os.path.join(args.example, "README.txt"))
         return 0
+
+    if args.vcf:
+        try:
+            wanted = vcf_genes()
+            comp = run_comparison(args.vcf, wanted, args.normal_vcf, args.normal_sample, args.affected_sample,
+                                  args.vcf_filtered, args.min_depth)
+            stem = comp.tumor or os.path.splitext(os.path.basename(args.vcf))[0]
+            files = write_gene_files(comp, wanted, args.out, stem, CLOSING, classify=True)
+        except (ValueError, OSError) as exc:
+            print("Error: %s" % exc, file=sys.stderr)
+            return 2
+        print(gene_report(comp, wanted, CLOSING))
+        print("Files written:\n  " + "\n  ".join(files))
+        return 0
+    if args.normal_vcf:
+        print("Error: --normal-vcf needs --vcf FILE.", file=sys.stderr)
+        return 2
 
     wizard_mode = args.wizard
     if not wizard_mode and not args.gate and (args.gui or no_arguments):

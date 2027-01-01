@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "samvd"
-version = "0.1.0"
+version = "0.2.0"
 description = "Vector designer for statin-associated autoimmune myopathy (anti-HMGCR immune-mediated necrotizing myopathy)"
 readme = "README.md"
 requires-python = ">=3.8"
