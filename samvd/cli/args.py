@@ -90,6 +90,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--classify", default="", metavar="FILE",
                    help="TSV of 'variant<TAB>classification'; decides the allele for a functional "
                         "payload, recorded but not decisive for an antigen payload")
+    p.add_argument("--vcf", default="", metavar="FILE",
+                   help="compare a VCF (plain or .gz): a two-sample file with a healthy and an affected sample, or "
+                        "one sample. Reports differences in the genes samvd uses and writes a --classify template "
+                        "from any ClinVar values, then exits")
+    p.add_argument("--normal-vcf", default="", metavar="FILE", help="healthy-sample VCF, when it is a separate file")
+    p.add_argument("--normal-sample", default="", help="name of the healthy sample column in the VCF")
+    p.add_argument("--affected-sample", "--tumor-sample", "--tumour-sample", dest="affected_sample", default="",
+                   help="name of the affected-sample column in the VCF")
+    p.add_argument("--vcf-filtered", action="store_true", help="also use sites that did not PASS the caller's filters")
+    p.add_argument("--min-depth", type=int, default=10,
+                   help="reads needed in the healthy sample to call a variant absent there (default: 10)")
     p.add_argument("--bins", default="", metavar="FILE",
                    help="TSV of 'bin_id<TAB>variant[,variant...]' defining the qualified panel")
     p.add_argument("--catalytic-start", type=int, default=0, metavar="N",

@@ -281,6 +281,26 @@ epitope-domain: catalytic     # catalytic / membrane / unmapped
 note: statin withdrawn 10 weeks ago
 ```
 
+## VCF input and healthy-versus-affected comparison
+
+```bash
+python -m samvd --vcf patient.vcf.gz --normal-sample BLOOD --affected-sample MUSCLE
+python -m samvd --vcf affected.vcf --normal-vcf healthy.vcf
+```
+
+A VCF (plain or gzip) can hold both samples of one patient, or an affected-sample VCF can be paired with
+`--normal-vcf`. Gene and protein change come from SnpEff `ANN`, VEP `CSQ`, ANNOVAR `refGene` fields or `GENEINFO`,
+so annotate the file first. The report lists, for HMGCR and the shield genes samvd knows (CD55, CD59), each
+variant as **only in the affected sample**, **inherited**, or **inherited with heterozygosity lost**; it also
+lists other protein-changing variants that appear only in the affected sample. A healthy sample with too little
+depth (`--min-depth`, default 10) claims nothing. With one sample nothing is called acquired.
+
+A VCF lists differences but does not supply a coding sequence, so this comparison does not change a design and
+does not bypass the gate. Where the VCF carries ClinVar significance, a `<sample>_classify.tsv` is written that
+`--classify` can read. It is taken from the file, not judged by samvd, it lists only translatable values
+(conflicting or missing ones stay unclassified), and its positions are those of the annotator's transcript, so
+check them against the payload isoform first. HLA type is not read from a VCF; use the patient profile.
+
 ## Options
 
 | Option | What it does |
@@ -291,6 +311,7 @@ note: statin withdrawn 10 weeks ago
 | `--profile FILE` | the patient profile above |
 | `--patient FILE` / `--reference FILE` | patient and reference CDS (HMGCR for the antigen arms) |
 | `--classify FILE` | TSV of `variant<TAB>classification`; decides the allele for a functional payload, recorded but not decisive for an antigen payload |
+| `--vcf FILE` | compare a VCF (plain or gzip); with `--normal-sample` and `--affected-sample`, or `--normal-vcf`, `--vcf-filtered`, `--min-depth N`; reports and exits |
 | `--bins FILE` | TSV of `bin_id<TAB>variant[,variant...]`: the qualified haplotype panel |
 | `--catalytic-start N` | move the catalytic-domain boundary in the region map and the window |
 | `--capsid` / `--promoter` / `--polya` / `--detarget` | cassette parts; defaults depend on the arm |
